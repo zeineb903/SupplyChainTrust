@@ -1,120 +1,70 @@
-# SupplyChainTrust
-### Audit et sécurisation d'une chaîne d'approvisionnement décentralisée
+SupplyChainTrust : audit et sécurisation d'une chaîne d'approvisionnement décentralisée
 
-## Présentation du projet
+Avertissement. Le contrat SupplyChainTrust_vulnerable.sol contient des vulnérabilités volontaires. Ne jamais le déployer sur un réseau principal. Les attaques de ce dépôt sont destinées à un usage pédagogique, dans un environnement de test local.
 
-**SupplyChainTrust** est un projet universitaire réalisé dans le cadre du cours *Sécurité Blockchain et Contrats Intelligents*.
+Projet du module Sécurité Blockchain et Contrats Intelligents.
 
-Il consiste à développer et auditer une solution basée sur la blockchain Ethereum permettant d'assurer la traçabilité des produits tout au long de leur chaîne d'approvisionnement.
+Contexte
 
-L'objectif est de garantir la transparence, l'intégrité et la fiabilité des informations enregistrées à chaque étape du parcours d'un produit, depuis les matières premières jusqu'au consommateur final.
+SupplyChainTrust est un système de traçabilité de produits sur blockchain. Des acteurs enregistrés (fournisseur, fabricant, distributeur, détaillant, organisme de contrôle) créent des produits, se les transfèrent, ajoutent des étapes datées à leur historique et font vérifier ces étapes par un organisme de contrôle.
 
-## Objectifs
+Le travail consiste à auditer un contrat vulnérable, à démontrer ses failles avec un contrat attaquant, à proposer une version sécurisée, puis à prouver que les attaques échouent.
 
-- Assurer la traçabilité des produits sur une blockchain.
-- Enregistrer les différentes étapes de la chaîne d'approvisionnement.
-- Identifier les acteurs intervenant dans le processus.
-- Garantir l'intégrité et la transparence des données.
-- Identifier les vulnérabilités des contrats intelligents.
-- Étudier les attaques possibles et proposer des mécanismes de sécurisation.
-- Tester et évaluer la sécurité des contrats développés.
+Contenu du dépôt
+src/
+  SupplyChainTrust_vulnerable.sol   Contrat à auditer (10 failles volontaires)
+  SupplyChainTrust_Attaquant.sol    Contrat d'attaque (8 fonctions d'exploitation)
+  SupplyChainTrust_Securise.sol     Version corrigée
+test/
+  Vulnerable.t.sol                  8 tests : chaque attaque réussit sur le contrat vulnérable
+  Securise.t.sol                    21 tests : attaques bloquées, fonctions légitimes, historique protégé
+foundry.toml                        Configuration (Solidity 0.8.20)
 
-## Acteurs de la chaîne d'approvisionnement
+Le rapport complet (Rapport_SupplyChainTrust.docx) et la présentation accompagnent ce dépôt.
 
-Le système prend en considération les différents intervenants :
+Prérequis
+Foundry (version testée : forge 1.11.0)
+Git
 
-- **Fournisseur :** fournit les matières premières.
-- **Fabricant :** transforme les matières premières en produits.
-- **Distributeur :** assure le transport et la distribution.
-- **Détaillant :** met les produits à disposition des consommateurs.
-- **Organisme de contrôle :** effectue les vérifications nécessaires.
+Installation de Foundry sous Linux, macOS, WSL ou Git Bash :
 
-## Technologies utilisées
-
-| Technologie | Utilisation |
-|---|---|
-| Solidity | Développement des contrats intelligents |
-| Ethereum | Environnement blockchain |
-| Foundry | Compilation et tests |
-| Forge | Exécution des tests et analyse de couverture |
-| Git / GitHub | Gestion du code source et versionnement |
-| Remix IDE | Compilation et déploiement des contrats |
-
-## Structure du projet
-
-```text
-SupplyChainTrust/
-│
-├── src/                  # Contrats intelligents Solidity
-├── test/                 # Tests et scénarios d'attaque
-├── lib/                  # Bibliothèques et dépendances
-├── script/               # Scripts de déploiement (si présents)
-├── .github/              # Configuration GitHub Actions
-├── foundry.toml          # Configuration Foundry
-└── README.md             # Documentation du projet
-```
-
-## Installation et utilisation
-
-### Prérequis
-
-- Git
-- Foundry
-- Rust (si nécessaire à l'installation de Foundry)
-
-### Installation
-
-Cloner le dépôt :
-
-```bash
-git clone https://github.com/zeineb903/SupplyChainTrust.git
-cd SupplyChainTrust
-```
-
-Installer les dépendances :
-
-```bash
-forge install
-```
-
-### Compilation
-
-```bash
+bash
+curl -L https://foundry.paradigm.xyz | bash
+foundryup
+Lancer les tests
+bash
+git clone <URL_DU_DEPOT>
+cd <NOM_DU_DEPOT>
+forge install foundry-rs/forge-std   # seulement si le dossier lib/ est vide
 forge build
-```
-
-### Exécution des tests
-
-```bash
-forge test -vvv
-```
-
-### Analyse de couverture des tests
-
-```bash
+forge test -vv
 forge coverage
-```
 
-## Audit et sécurité
+Résultat attendu : 29 tests passed, 0 failed.
 
-Une partie importante du projet est consacrée à l'analyse de la sécurité des contrats intelligents.
+Dans Vulnerable.t.sol, un test réussi signifie que l'attaque a réussi. Dans Securise.t.sol, un test réussi signifie que l'attaque est bloquée ou que la fonction légitime fonctionne.
 
-Le travail comprend notamment :
-
-- L'étude du contrat vulnérable.
-- L'identification des faiblesses de sécurité.
-- La conception de scénarios d'attaque.
-- L'exécution de tests permettant d'évaluer les vulnérabilités.
-- L'analyse des résultats et de la couverture du code.
-
-L'objectif est de comprendre les risques liés aux contrats intelligents et d'évaluer les mécanismes permettant de renforcer leur sécurité.
-
-## Contexte académique
-
-**Module :** Sécurité Blockchain et Contrats Intelligents
-
-**Projet :** Audit et sécurisation d'une chaîne d'approvisionnement décentralisée
-
-**Nom :** SupplyChainTrust
-
----
+Les failles
+N°	Fonction	Problème	Correction dans la version sécurisée
+F1	enregistrerActeur	N'importe qui s'enregistre avec n'importe quel rôle	Réservée à l'administrateur
+F2	modifierRole	N'importe qui modifie un rôle, sans trace	Réservée à l'administrateur, événement RoleModifie
+F3	creerProduit	Création ouverte à tous, étape de création vérifiée d'office	Réservée aux fournisseurs et fabricants enregistrés, étape non vérifiée
+F4	transfererProduit	Vol de produit	Réservée au propriétaire, destinataire enregistré
+F5	ajouterEtape	Fausses étapes dans l'historique	Réservée au propriétaire du produit
+F6	verifierEtape	Certification par n'importe qui, commentaire écrasé	Réservée aux organismes de contrôle, événement EtapeVerifiee
+F7	retirerProduit	delete efface le produit et son historique	Désactivation (estActif = false), historique conservé
+F8	changerAdministrateur	Prise de contrôle par n'importe qui	Réservée à l'administrateur, événement AdministrateurChange
+F9	transfererProduit	Événement avec le mauvais « ancien propriétaire »	Lecture du vrai propriétaire avant modification
+F10	plusieurs	Entrées non validées	Adresse nulle, noms vides, produits inexistants ou retirés refusés
+Résultats
+Les 8 attaques réussissent sur le contrat vulnérable et sont toutes bloquées par le contrat sécurisé.
+29 tests Foundry réussis (8 + 21), 0 échoué.
+Couverture : 95 % des lignes. La couverture des branches du contrat sécurisé est de 60 %.
+Reproduire les attaques dans Remix
+Compiler les trois contrats avec Solidity 0.8.20 dans Remix IDE, environnement Remix VM.
+Déployer le contrat cible, puis SupplyChainTrust_Attaquant avec l'adresse de ce contrat dans adresseCible.
+Appeler les fonctions de l'attaquant et relire l'état du contrat cible.
+Limites
+L'administrateur reste une autorité unique. Un portefeuille multi-signatures serait préférable.
+Le contrat prouve qui a écrit une information, pas qu'elle est vraie.
+Le comportement erroné de F9 sur le contrat vulnérable n'est pas démontré par un test
